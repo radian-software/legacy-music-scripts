@@ -1,0 +1,8 @@
+/directory-cache.txt
+/directory.txt
+/find-unloved/.lein-repl-history
+/find-unloved/target/
+/winamp_input/*
+!/winamp_input/.keep
+/winamp_output/*
+!/winamp_output/.keep
