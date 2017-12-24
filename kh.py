@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 
+import certifi
 import math
 import os
 import re
@@ -38,7 +39,7 @@ try:
 except FileExistsError:
     pass
 album_url = args[1]
-http = urllib3.PoolManager()
+http = urllib3.PoolManager(cert_reqs='CERT_REQUIRED', ca_certs=certifi.where())
 print('GET ' + album_url)
 album_page = http.request('GET', album_url).data.decode('utf-8')
 matches = re.findall('<td.*?><a href="(.+?\.mp3)">(.+?)</a></td>', album_page)
@@ -60,9 +61,9 @@ for song_url, filename_root in matches:
     mp3_url = re.search('href="(.+?\.mp3)"', song_page).group(1)
     track_number_prefix = ((str(track_number).zfill(track_number_length) + ' ')
                            if add_track_numbers else '')
-    print('GET ' + mp3_url)
     fname = relative_path(track_number_prefix + filename)
+    print('GET ' + mp3_url)
+    print('  => ' + fname)
     with open(fname, 'wb') as f:
         f.write(http.request('GET', mp3_url).data)
-    print('  => ' + fname)
     track_number += 1
