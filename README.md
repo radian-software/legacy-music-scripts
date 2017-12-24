@@ -1,4 +1,4 @@
-# itunes-scripts
+# music-scripts
 
 Various scripts I use for scraping music websites and managing my iTunes library.
 

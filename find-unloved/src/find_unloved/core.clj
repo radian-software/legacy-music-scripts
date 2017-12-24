@@ -59,7 +59,8 @@
 (defn find-unloved
   [reversed?]
   (let [now (t/now)
-        tracks (->> "/Users/raxod502/Music/iTunes/iTunes Music Library.xml"
+        tracks (->> "/Music/iTunes/iTunes Music Library.xml"
+                 (str (System/getProperty "user.home"))
                  parse-plist
                  (#(get % "Tracks"))
                  vals)
