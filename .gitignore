@@ -6,3 +6,5 @@
 !/winamp_input/.keep
 /winamp_output/*
 !/winamp_output/.keep
+
+kh-error.log
