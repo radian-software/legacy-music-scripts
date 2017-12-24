@@ -40,8 +40,8 @@ for song_url, filename in matches:
     print('Downloading "' + filename[:-4] + '"... ', end='', flush=True)
     song_page = http.request('GET', song_url).data.decode('utf-8')
     mp3_url = re.search('href="(.+?\.mp3)"', song_page).group(1)
-    track_number_prefix = (str(track_number).zfill(track_number_length) + ' ') \
-            if add_track_numbers else ''
+    track_number_prefix = ((str(track_number).zfill(track_number_length) + ' ')
+                           if add_track_numbers else '')
     with open(relative_path(track_number_prefix + filename), 'wb') as f:
         f.write(http.request('GET', mp3_url).data)
     print('done.')
