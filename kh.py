@@ -4,13 +4,20 @@
 import math
 import os
 import re
+import sys
 import urllib3
+
+args = sys.argv[1:]
+
+if len(args) != 2:
+    print('usage: ./kh.py <OUTPUT-DIR> <ALBUM-URL>', file=sys.stderr)
+    sys.exit(1)
 
 def count_digits(num):
     return math.ceil(math.log10(num))
 
 script_path = os.path.abspath(__file__)
-folder_name = input('Enter folder name: ')
+folder_name = args[0]
 folder = os.path.join(os.path.split(script_path)[0], folder_name)
 folder = script_path[:script_path.rindex('/')] + '/' + folder_name
 
@@ -21,7 +28,7 @@ try:
     os.mkdir(folder)
 except FileExistsError:
     pass
-album_url = input('Enter album URL: ')
+album_url = args[1]
 http = urllib3.PoolManager()
 album_page = http.request('GET', album_url).data.decode('utf-8')
 matches = re.findall('<td><a href="(.+?\.mp3)">(.+?\.mp3)</a></td>', album_page)
