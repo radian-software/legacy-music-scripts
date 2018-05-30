@@ -1,4 +1,6 @@
 #!/bin/bash
 
+set -e
+
 cd "$(dirname "$0")"
-java -jar find-unloved/target/uberjar/find-unloved-0.1.0-SNAPSHOT-standalone.jar $@
+java -jar find-unloved/target/uberjar/find-unloved-0.1.0-SNAPSHOT-standalone.jar "$@"
