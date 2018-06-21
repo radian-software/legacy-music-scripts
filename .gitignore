@@ -2,6 +2,8 @@
 /directory.txt
 /find-unloved/.lein-repl-history
 /find-unloved/target/
+/itunes_scripts.egg-info/
+/out/
 /winamp_input/*
 !/winamp_input/.keep
 /winamp_output/*
