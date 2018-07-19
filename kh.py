@@ -26,13 +26,8 @@ def count_digits(num):
     else:
         return None
 
-script_path = os.path.abspath(__file__)
-folder_name = args[0]
-folder = os.path.join(os.path.split(script_path)[0], folder_name)
-folder = script_path[:script_path.rindex('/')] + '/' + folder_name
-
-def relative_path(path):
-    return folder + '/' + path
+os.chdir(os.path.dirname(__file__))
+folder = os.path.realpath(args[0])
 
 try:
     os.mkdir(folder)
@@ -61,7 +56,7 @@ for song_url, filename_root in matches:
     mp3_url = re.search('href="(.+?\.mp3)"', song_page).group(1)
     track_number_prefix = ((str(track_number).zfill(track_number_length) + ' ')
                            if add_track_numbers else '')
-    fname = relative_path(track_number_prefix + filename)
+    fname = os.path.join(folder, track_number_prefix + filename)
     print('GET ' + mp3_url)
     print('  => ' + fname)
     with open(fname, 'wb') as f:
