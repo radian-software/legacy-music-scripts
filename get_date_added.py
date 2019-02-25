@@ -3,41 +3,54 @@
 import json
 import mutagen
 import os
+import pathlib
 import re
 import sys
 
-script_dir = os.path.dirname(os.path.realpath(__file__))
-music_dir = os.path.join(os.path.dirname(script_dir), "Music")
+script_dir = pathlib.Path(__file__).resolve().parent
+music_dir = script_dir.parent / "iTunes" / "iTunes Media" / "Music"
 artist_dirs = []
-for artist in os.listdir(music_dir):
-    if artist == ".sync":
+for artist_dir in music_dir.iterdir():
+    if artist_dir.name in [".sync", "rysn"]:
         continue
-    artist_dirs.append(os.path.join(music_dir, artist))
+    artist_dirs.append(artist_dir)
 album_dirs = []
 for artist_dir in artist_dirs:
-    for album in os.listdir(artist_dir):
-        album_dirs.append(os.path.join(artist_dir, album))
+    album_dirs.extend(artist_dir.iterdir())
 
 fail = False
 date_added = {}
 for album_dir in album_dirs:
     song_file = None
-    for song in os.listdir(album_dir):
-        if song.endswith(".mp3") or song.endswith(".m4a"):
-            song_file = os.path.join(album_dir, song)
+    for path in album_dir.iterdir():
+        if path.suffix in [".mp3", ".m4a"]:
+            song_file = path
             break
-    assert song_file, os.listdir(album_dir)
+    if not song_file:
+        print("** directory with no song files")
+        print(album_dir)
+        print(os.listdir(album_dir))
+        fail = True
+        continue
     id3 = mutagen.File(song_file)
     try:
         album = id3["TALB"].text[0]
-        assert album not in date_added
+        if album in date_added:
+            print("** duplicate album")
+            print(album_dir)
+            print("---")
+            fail = True
+            continue
         comments = id3["COMM::eng"].text[0]
     except KeyError:
-        print(album_dir, id3.keys())
+        print("** error reading album and comments")
+        print(album_dir)
+        print(id3.keys())
         print("---")
         fail = True
         continue
     if re.search(r"Paid:\d*\\", comments):
+        print("** malformed price")
         print(comments)
         print("---")
         fail = True
@@ -46,11 +59,12 @@ for album_dir in album_dirs:
         date = match.group(1)
         date_added[album] = date
     else:
+        print("** malformed or missing date")
         print(comments)
         print("---")
         fail = True
 
-albums_by_date = sorted(date_added.keys(), key=lambda a: date_added[a])
+albums_by_date = sorted(date_added.items(), key=lambda a: date_added[a[0]])
 
 if fail:
     sys.exit(1)
